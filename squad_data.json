@@ -1,0 +1,29 @@
+{
+  "players": {
+    "Joshua": {
+      "total": 0,
+      "game": 0
+    },
+    "Julieth": {
+      "total": 0,
+      "game": 0
+    },
+    "Santiago": {
+      "total": 0,
+      "game": 0
+    },
+    "Ariel": {
+      "total": 0,
+      "game": 0
+    }
+  },
+  "ready": [],
+  "deadline": null,
+  "game_no": 1,
+  "map": {
+    "route_id": "p4-0",
+    "route_progress": 0,
+    "route_spots": 39,
+    "party_size": 4
+  }
+}

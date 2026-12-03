@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treasure Squad | Fortnite</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+<div class="bg"></div>
+<header><div class="brand"><span class="crest">✦</span><div><small>FORTNITE • SQUAD CHALLENGE</small><h1>TREASURE <b>SQUAD</b></h1></div></div><div id="connection" class="pill offline">● Conectando</div></header>
+<main>
+<section id="login" class="panel login">
+<div class="eyebrow">OPERACIÓN: TOKEN DORADO</div><h2>¿Quién entra<br><em>al escuadrón?</em></h2>
+<p>Elige tu jugador. Cada celular registra sus propios cofres.</p>
+<div class="players" id="playerChoices"></div>
+<label class="server-label">Servidor del computador <input id="serverUrl" placeholder="http://192.168.1.XX:5000" autocomplete="url"></label>
+<button id="connectBtn" class="gold-btn">ENTRAR A LA SALA ↗</button>
+<p class="tiny">En la misma Wi-Fi usa la IP local de tu PC. Para jugar desde otra red, pega la URL pública del túnel.</p>
+</section>
+<section id="app" hidden>
+<div class="welcome"><div><div class="eyebrow">SQUAD ONLINE</div><h2>¡A por el <em>tesoro!</em></h2><span id="currentPlayer" class="current"></span></div><button id="leave" class="ghost">Cambiar jugador</button></div>
+<div class="stats">
+<div class="stat"><small>COFRES ESTA PARTIDA</small><strong id="gameTotal">0</strong><span>Escuadrón completo</span></div>
+<div class="stat"><small>COFRES TOTALES</small><strong id="allTotal">0</strong><span>Progreso acumulado</span></div>
+<div class="stat timer"><small>CRONÓMETRO DE PARTIDA</small><strong id="clock">10:00</strong><span id="timerStatus">Esperando inicio</span></div>
+</div>
+<div class="layout">
+<section class="panel tracker"><div class="panel-head"><div><small>REGISTRO PERSONAL</small><h3 id="playerHeading">Jugador</h3></div><span class="live-dot">● LIVE</span></div>
+<div class="counter"><button id="minus" aria-label="Restar cofre">−</button><strong id="myCount">0</strong><button id="plus" aria-label="Sumar cofre">＋</button></div>
+<div class="counter-note">Toca cada vez que abras un cofre. Sin límite de 30.</div>
+<div class="squad-list" id="squadList"></div>
+<div class="next-wrap"><div class="vote-line"><span>Siguiente partida</span><b id="votes">0 / 4 listos</b></div><button id="next" class="blue-btn">LISTO PARA LA SIGUIENTE PARTIDA</button><p id="nextHint">Cuando los 4 estén listos, comienza un nuevo cronómetro de 10:00.</p></div>
+</section>
+<section class="panel map-panel map-panel-wide">
+<div class="panel-head"><div><small>MAPA INTERACTIVO · CROSSBONES ISLE</small><h3>Centro de rutas y tesoros</h3></div><span class="map-tag">v43.10 · DATOS COMUNITARIOS</span></div>
+<div class="map-toolbar native-map-toolbar">
+  <div class="map-source-note">Mapa nativo propio. Consume los datos públicos de cofres, rutas y mosaicos de ChestRoute v43.10. Los puntos son posibles apariciones, no garantías.</div>
+  <div class="map-controls">
+    <label>Equipo
+      <select id="mapPartySize"><option value="1">1 jugador</option><option value="2">2 jugadores</option><option value="3">3 jugadores</option><option value="4" selected>4 jugadores</option></select>
+    </label>
+    <label class="map-check"><input id="showNormal" type="checkbox" checked> Normales</label>
+    <label class="map-check"><input id="showRare" type="checkbox" checked> Raros</label>
+    <label class="map-check"><input id="showBuried" type="checkbox" checked> Enterrados</label>
+    <label class="map-check"><input id="showRoutes" type="checkbox" checked> Rutas</label>
+  </div>
+</div>
+<div class="native-map-wrap">
+  <div id="squadMap" role="application" aria-label="Mapa interactivo de cofres de Crossbones Isle"></div>
+  <div id="mapLoading" class="map-loading"><span class="map-spinner"></span><b>Preparando el mapa de tesoros…</b><small id="mapStatus">Cargando recursos públicos del mapa v43.10</small></div>
+  <div class="map-legend">
+    <span><i class="legend-chest normal"></i> Normal</span>
+    <span><i class="legend-chest rare"></i> Raro</span>
+    <span><i class="legend-chest buried"></i> Enterrado</span>
+    <span><i class="legend-line"></i> Ruta</span>
+  </div>
+</div>
+<div class="map-data-status"><span id="mapDataCount">Datos pendientes</span><span id="mapAttribution">Motor visual: Treasure Squad · Datos: ChestRoute v43.10</span></div>
+<div class="route-planner">
+  <div class="route-planner-head"><div><small>RUTAS REALES · DATOS v43.10</small><h3>Selecciona un recorrido</h3></div><span id="activeRouteStatus" class="route-status">Sin ruta activa</span></div>
+  <p class="route-explainer">Los recorridos se cargan desde los datos públicos v43.10. Selecciona una ruta real y el progreso se sincronizará con todo el escuadrón.</p>
+  <div id="routeOptions" class="route-options"></div>
+  <div id="routeProgressPanel" class="route-progress-panel" hidden>
+    <div class="route-progress-top"><div><b id="activeRouteName">Ruta activa</b><span id="activeRouteMeta"></span></div><strong id="routeCounter">0 / 0</strong></div>
+    <div class="route-progress-bar"><i id="routeProgressBar"></i></div>
+    <div class="route-actions"><button id="routeBack" class="route-secondary">− Anterior</button><button id="routeNext" class="route-primary">Marcar siguiente punto ✓</button><button id="routeClear" class="route-secondary">Terminar ruta</button></div>
+    <p class="route-shared-hint">El avance se sincroniza entre Joshua, Julieth, Santiago y Ariel.</p>
+  </div>
+</div>
+<div class="chest-data-strip" id="chestDataStrip">
+  <div><b id="normalCount">—</b><span>Cofres normales</span></div><div><b id="rareCount">—</b><span>Cofres raros</span></div><div><b id="buriedCount">—</b><span>Tesoros enterrados</span></div><div><b id="totalChestCount">—</b><span>Registros cargados</span></div>
+</div>
+<div class="progresses">
+<div class="progress-card"><div><small>OBJETIVO TOKEN NORMAL</small><b>137.500 cofres</b></div><strong id="pNormal">0.00%</strong><div class="bar"><i id="barNormal"></i></div></div>
+<div class="progress-card gold"><div><small>OBJETIVO TOKEN ×10</small><b>13.750 cofres</b></div><strong id="pBoost">0.00%</strong><div class="bar"><i id="barBoost"></i></div></div>
+</div><p class="fineprint">Porcentajes calculados con los cofres del equipo y los objetivos indicados. Datos de puntos de aparición v43.10, corte comunitario de noviembre de 2026.</p>
+</section></div>
+<div class="bottom-note">Cada cofre cuenta. Cada partida acerca al squad. <span>✦</span></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body></html>
